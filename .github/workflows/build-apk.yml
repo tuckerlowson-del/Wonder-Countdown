@@ -44,14 +44,14 @@ jobs:
           grep -q 'setDigitEl' www/index.html
           echo "Countdown patch applied"
 
-      - name: Holiday timer chain (T4 -> Christmas -> NY -> T1)
+      - name: Patch festive countdown chain (T4→Christmas→NY→T1)
         run: |
-          python3 scripts/patch-chain.py www/index.html
-          grep -q 'CHRISTMAS' www/index.html
-          grep -q 'NEW_YEAR' www/index.html
-          echo "Holiday chain patched"
+          python3 scripts/patch-countdown-chain.py www/index.html
+          grep -q 'Christmas' www/index.html
+          grep -q 'term1Next' www/index.html
+          echo "Countdown chain patched"
 
-      - name: Expand app (mega pack + chat + notifs + themes)
+      - name: Expand app with mega feature pack
         run: |
           python3 scripts/expand-app.py www/index.html
           grep -q 'WC_EXPANSION_MEGA' www/index.html
