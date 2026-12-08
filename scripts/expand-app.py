@@ -7,6 +7,8 @@ scripts = Path("scripts")
 parts = sorted(scripts.glob("inject_z*.b64"))
 if not parts:
     parts = sorted(Path(__file__).parent.glob("inject_z*.b64"))
+if not parts:
+    raise SystemExit("No inject_z*.b64 found")
 b64 = "".join(p.read_text(encoding="utf-8").strip() for p in parts)
 js = zlib.decompress(base64.b64decode(b64)).decode("utf-8")
 if "WC_EXPANSION_109" not in html:
@@ -16,4 +18,4 @@ if "WC_EXPANSION_109" not in html:
 else:
     print("Already expanded")
 assert "WC_EXPANSION_109" in path.read_text(encoding="utf-8")
-print("OK")
+print("OK features marker present")
