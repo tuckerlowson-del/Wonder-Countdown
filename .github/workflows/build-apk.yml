@@ -44,11 +44,18 @@ jobs:
           grep -q 'setDigitEl' www/index.html
           echo "Countdown patch applied"
 
-      - name: Expand app with 100+ features
+      - name: Holiday timer chain (T4 -> Christmas -> NY -> T1)
+        run: |
+          python3 scripts/patch-chain.py www/index.html
+          grep -q 'CHRISTMAS' www/index.html
+          grep -q 'NEW_YEAR' www/index.html
+          echo "Holiday chain patched"
+
+      - name: Expand app (mega pack + chat + notifs + themes)
         run: |
           python3 scripts/expand-app.py www/index.html
-          grep -q 'WC_EXPANSION_109' www/index.html
-          echo "Expansion pack injected"
+          grep -q 'WC_EXPANSION_MEGA' www/index.html
+          echo "Mega expansion injected"
 
       - name: Validate web source
         run: |
@@ -62,7 +69,7 @@ jobs:
           ! grep -q 'PLACEHOLDER_TRUNCATED_FOR_TEST' www/index.html
           grep -qE 'School Hub|EXAM_SCHEDULE|Wonder' www/index.html
           grep -q 'cd-num' www/index.html
-          grep -q 'WC_EXPANSION_109' www/index.html
+          grep -q 'WC_EXPANSION_MEGA' www/index.html
           echo "Web source validation passed"
 
       - name: Set up JDK 17
@@ -129,7 +136,6 @@ jobs:
           echo "APK size: $SIZE bytes"
           test "$SIZE" -gt 50000
           unzip -t "$APK" >/dev/null
-          # Clean name for direct download (no zip needed on Releases)
           cp -f "$APK" Wonder-Countdown.apk
           echo "Prepared Wonder-Countdown.apk ($(wc -c < Wonder-Countdown.apk) bytes)"
           echo "APK verification passed"
