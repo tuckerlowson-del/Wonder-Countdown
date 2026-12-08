@@ -1,11 +1,19 @@
 #!/usr/bin/env python3
 from pathlib import Path
-import sys
-scripts = Path(__file__).resolve().parent
-parts = sorted(scripts.glob("expand_part_*.py.txt"))
+import sys, re
+path = Path(sys.argv[1] if len(sys.argv)>1 else "www/index.html")
+html = path.read_text(encoding="utf-8")
+base = Path(__file__).resolve().parent
+parts = sorted(base.glob("mega_p*.js"))
 if not parts:
-    raise SystemExit("No expand_part_*.py.txt found")
-src = "".join(p.read_text(encoding="utf-8") for p in parts)
-ns = {"__name__": "__main__", "__file__": str(scripts / "expand-app.py")}
-sys.argv = [str(scripts / "expand-app.py")] + sys.argv[1:]
-exec(compile(src, "expand-joined.py", "exec"), ns)
+    parts = sorted(Path("scripts").glob("mega_p*.js"))
+js = "".join(p.read_text(encoding="utf-8") for p in parts)
+if "WC_EXPANSION_MEGA" not in html:
+    html = re.sub(r"<script>\s*/\* WC_EXPANSION_109 \*/.*?</script>", "", html, count=1, flags=re.S)
+    html = html.replace("</body>", "<script>\n" + js + "\n</script>\n</body>")
+    path.write_text(html, encoding="utf-8")
+    print("Injected mega expansion", path.stat().st_size)
+else:
+    print("Already mega-expanded")
+assert "WC_EXPANSION_MEGA" in path.read_text(encoding="utf-8")
+print("OK mega", len(parts))
