@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+<defs>
+ <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#050b28"/><stop offset=".52" stop-color="#101052"/><stop offset="1" stop-color="#29064e"/></linearGradient>
+ <linearGradient id="cyan" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#9ffcff"/><stop offset=".45" stop-color="#16cfff"/><stop offset="1" stop-color="#3855ff"/></linearGradient>
+ <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff5a8"/><stop offset=".5" stop-color="#ffbd35"/><stop offset="1" stop-color="#bd6500"/></linearGradient>
+ <linearGradient id="silver" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff"/><stop offset=".45" stop-color="#a8c5ff"/><stop offset="1" stop-color="#5269c9"/></linearGradient>
+ <filter id="glow"><feGaussianBlur stdDeviation="12" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+ <filter id="shadow"><feGaussianBlur stdDeviation="16"/></filter>
+</defs>
+<rect x="20" y="20" width="984" height="984" rx="190" fill="#020516"/>
+<rect x="32" y="32" width="960" height="960" rx="176" fill="url(#bg)" stroke="#4a53e8" stroke-width="8"/>
+<circle cx="512" cy="440" r="355" fill="none" stroke="#1b72ff" stroke-width="7" opacity=".65" filter="url(#glow)"/>
+<circle cx="512" cy="440" r="326" fill="none" stroke="#b340ff" stroke-width="5" opacity=".8"/>
+<g fill="#d9f7ff" filter="url(#glow)"><path d="M165 190l8 24 24 8-24 8-8 24-8-24-24-8 24-8z"/><path d="M840 235l6 18 18 6-18 6-6 18-6-18-18-6 18-6z"/><path d="M790 590l5 14 14 5-14 5-5 14-5-14-14-5 14-5z"/></g>
+<!-- crown -->
+<path d="M378 205l-54-91 102 54 86-104 86 104 102-54-54 91-20 69H398z" fill="url(#gold)" stroke="#fff0a0" stroke-width="10" stroke-linejoin="round"/>
+<path d="M398 270h228l-18 47H416z" fill="#b86a08" stroke="#ffe58a" stroke-width="8"/>
+<g fill="#fff5b0"><circle cx="324" cy="114" r="14"/><circle cx="512" cy="64" r="17"/><circle cx="700" cy="114" r="14"/></g>
+<!-- calendar -->
+<rect x="190" y="330" width="430" height="390" rx="46" fill="#101e58" stroke="url(#cyan)" stroke-width="17"/>
+<path d="M190 410h430" stroke="#80eaff" stroke-width="16"/>
+<path d="M295 300v85M515 300v85" stroke="#c5eaff" stroke-width="24" stroke-linecap="round"/>
+<g fill="#4e75db" opacity=".75"><rect x="250" y="465" width="72" height="65" rx="14"/><rect x="355" y="465" width="72" height="65" rx="14"/><rect x="460" y="465" width="72" height="65" rx="14"/><rect x="250" y="560" width="72" height="65" rx="14"/><rect x="355" y="560" width="72" height="65" rx="14"/></g>
+<rect x="460" y="560" width="72" height="65" rx="14" fill="#08cfff" filter="url(#glow)"/>
+<path d="M478 591l14 14 27-30" fill="none" stroke="white" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+<!-- stopwatch -->
+<circle cx="655" cy="520" r="225" fill="#050b2b" stroke="url(#cyan)" stroke-width="25" filter="url(#glow)"/>
+<circle cx="655" cy="520" r="190" fill="#07143e" stroke="#687eff" stroke-width="8"/>
+<rect x="612" y="260" width="86" height="54" rx="18" fill="url(#silver)" stroke="#c9faff" stroke-width="7"/>
+<path d="M655 520l-76-85M655 520l112-118" stroke="url(#cyan)" stroke-width="23" stroke-linecap="round"/>
+<circle cx="655" cy="520" r="20" fill="#fff"/>
+<path d="M655 355v27M820 520h-27M655 685v-27M490 520h27" stroke="#c5d9ff" stroke-width="13" stroke-linecap="round"/>
+<path d="M245 770Q510 850 815 720" fill="none" stroke="url(#gold)" stroke-width="15" stroke-linecap="round" filter="url(#glow)"/>
+<text x="512" y="850" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="104" font-weight="900" letter-spacing="2" fill="url(#silver)" stroke="#10184c" stroke-width="5" paint-order="stroke">WONDER</text>
+<text x="512" y="925" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="54" font-weight="800" letter-spacing="15" fill="#22d9ff">COUNTDOWN</text>
+<path d="M180 950h180M664 950h180" stroke="#9c5bff" stroke-width="8" stroke-linecap="round"/>
+</svg>
