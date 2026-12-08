@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -129,11 +129,32 @@ jobs:
           echo "APK size: $SIZE bytes"
           test "$SIZE" -gt 50000
           unzip -t "$APK" >/dev/null
+          # Clean name for direct download (no zip needed on Releases)
+          cp -f "$APK" Wonder-Countdown.apk
+          echo "Prepared Wonder-Countdown.apk ($(wc -c < Wonder-Countdown.apk) bytes)"
           echo "APK verification passed"
 
-      - name: Upload APK
+      - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: wonder-countdown-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          path: Wonder-Countdown.apk
           if-no-files-found: error
+
+      - name: Publish APK as Release (direct .apk download, no zip)
+        if: github.event_name != 'pull_request'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: apk-latest
+          name: Wonder Countdown APK
+          body: |
+            **Direct APK download** — no zip.
+
+            Install `Wonder-Countdown.apk` on your phone (allow unknown sources if prompted).
+
+            Built from commit `${{ github.sha }}` on `${{ github.ref_name }}`.
+          files: Wonder-Countdown.apk
+          draft: false
+          prerelease: false
+          make_latest: true
+          fail_on_unmatched_files: true
