@@ -1,0 +1,103 @@
+ut').addEventListener('keydown',e=>{ if(e.key==='Enter') document.getElementById('addTaskBtn').click(); });
+document.querySelectorAll('.filter-btn').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    taskFilter=btn.dataset.filter;
+    renderTasks();
+  });
+});
+renderTasks();
+
+const notesArea=document.getElementById('notesArea');
+notesArea.value=localStorage.getItem('saNotes')||'';
+let notesTimeout;
+notesArea.addEventListener('input',()=>{
+  clearTimeout(notesTimeout);
+  document.getElementById('notesMeta').textContent='Saving...';
+  notesTimeout=setTimeout(()=>{
+    localStorage.setItem('saNotes', notesArea.value);
+    document.getElementById('notesMeta').textContent='Auto-saved • '+new Date().toLocaleTimeString('en-ZA',{hour:'2-digit',minute:'2-digit'});
+  },400);
+});
+
+let customs=JSON.parse(localStorage.getItem('saCustoms')||'[]');
+function saveCustoms(){ localStorage.setItem('saCustoms',JSON.stringify(customs)); renderCustoms(); }
+function renderCustoms(){
+  const list=document.getElementById('customList');
+  const empty=document.getElementById('emptyCustom');
+  list.innerHTML='';
+  if(!customs.length){ empty.style.display='block'; return; }
+  empty.style.display='none';
+  const now=new Date();
+  customs.sort((a,b)=>new Date(a.date)-new Date(b.date));
+  customs.forEach((c,i)=>{
+    const days=daysBetween(now, new Date(c.date+'T23:59:59'));
+    const el=document.createElement('div');
+    el.className='custom-item';
+    el.innerHTML=`
+      <div>
+        <div class="cd-name">${esc(c.name)}</div>
+        <div class="cd-date">${new Date(c.date).toLocaleDateString('en-ZA',{weekday:'short',day:'numeric',month:'short',year:'numeric'})}</div>
+      </div>
+      <div class="cd-days">${days}d</div>
+      <button class="task-del" data-i="${i}">✕</button>`;
+    list.appendChild(el);
+  });
+  list.querySelectorAll('.task-del').forEach(b=>{
+    b.addEventListener('click',()=>{ customs.splice(+b.dataset.i,1); saveCustoms(); showToast('Removed'); });
+  });
+}
+document.getElementById('addCustomBtn').addEventListener('click',()=>{
+  const name=document.getElementById('customName').value.trim();
+  const date=document.getElementById('customDate').value;
+  if(!name||!date){showToast('Enter name and date');return;}
+  customs.push({name,date});
+  document.getElementById('customName').value='';
+  document.getElementById('customDate').value='';
+  saveCustoms(); showToast('Countdown added!');
+});
+renderCustoms();
+setInterval(renderCustoms, 60000);
+
+const achievements=[
+  {id:'first_subject', icon:'📚', name:'Scholar', desc:'Add your first subject', check:()=>subjects.length>=1},
+  {id:'five_subjects', icon:'🎓', name:'Full Load', desc:'Track 5 subjects', check:()=>subjects.length>=5},
+  {id:'high_avg', icon:'⭐', name:'High Achiever', desc:'Average 75%+', check:()=>{
+    if(!subjects.length) return false;
+    return subjects.reduce((a,s)=>a+(+s.mark||0),0)/subjects.length >= 75;
+  }},
+  {id:'first_task', icon:'✅', name:'Organised', desc:'Add your first task', check:()=>tasks.length>=1},
+  {id:'task_master', icon:'🏆', name:'Task Master', desc:'Complete 5 tasks', check:()=>tasks.filter(t=>t.done).length>=5},
+  {id:'first_session', icon:'⏱️', name:'Focused', desc:'Complete 1 study session', check:()=>cycles>=1},
+  {id:'streak_3', icon:'🔥', name:'On Fire', desc:'3-day study streak', check:()=>(+localStorage.getItem('studyStreak')||0)>=3},
+  {id:'streak_7', icon:'💎', name:'Dedicated', desc:'7-day study streak', check:()=>(+localStorage.getItem('studyStreak')||0)>=7},
+];
+function checkAchievements(){
+  const unlocked=JSON.parse(localStorage.getItem('saAchs')||'[]');
+  achievements.forEach(a=>{
+    if(!unlocked.includes(a.id) && a.check()){
+      unlocked.push(a.id);
+      localStorage.setItem('saAchs', JSON.stringify(unlocked));
+      showToast(`🏆 Achievement: ${a.name}!`);
+    }
+  });
+  renderAchievements();
+}
+function renderAchievements(){
+  const unlocked=JSON.parse(localStorage.getItem('saAchs')||'[]');
+  const grid=document.getElementById('achGrid');
+  grid.innerHTML='';
+  achievements.forEach(a=>{
+    const is=unlocked.includes(a.id);
+    const el=document.createElement('div');
+    el.className='ach-card '+(is?'unlocked':'locked');
+    el.innerHTML=`<div class="ach-icon">${a.icon}</div><div class="ach-name">${a.name}</div><div class="ach-desc">${a.desc}</div>`;
+    grid.appendChild(el);
+  });
+}
+renderAchievements();
+checkAchievements();
+</script>
+</body>
+</html>
