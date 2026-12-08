@@ -45,6 +45,7 @@ jobs:
           grep -qi '</html>' www/index.html
           ! grep -q 'PLACEHOLDER_TRUNCATED_FOR_TEST' www/index.html
           grep -qE 'School Hub|EXAM_SCHEDULE|Wonder' www/index.html
+          grep -q 'cd-num' www/index.html
           echo "Web source validation passed"
 
       - name: Set up JDK 17
@@ -68,7 +69,21 @@ jobs:
         run: |
           mkdir -p android/app/src/main/assets
           cp -f www/index.html android/app/src/main/assets/index.html
+          if [ -f assets/wonder-countdown-logo.svg ]; then
+            cp -f assets/wonder-countdown-logo.svg android/app/src/main/assets/logo.svg
+          fi
           echo "Assets index.html size: $(wc -c < android/app/src/main/assets/index.html) bytes"
+
+      - name: Install launcher icons from logo
+        run: |
+          set -euo pipefail
+          for dens in mdpi hdpi xhdpi xxhdpi xxxhdpi; do
+            mkdir -p "android/app/src/main/res/mipmap-${dens}"
+            if [ -f "assets/icons/${dens}.b64" ]; then
+              base64 -d "assets/icons/${dens}.b64" > "android/app/src/main/res/mipmap-${dens}/ic_launcher.png"
+              echo "Wrote mipmap-${dens}/ic_launcher.png ($(wc -c < android/app/src/main/res/mipmap-${dens}/ic_launcher.png) bytes)"
+            fi
+          done
 
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
