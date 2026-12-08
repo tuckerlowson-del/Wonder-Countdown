@@ -3,6 +3,10 @@ name: Build APK
 on:
   push:
     branches: [ main, master ]
+    paths:
+      - 'www/**'
+      - 'android/**'
+      - '.github/workflows/build-apk.yml'
   workflow_dispatch:
 
 jobs:
@@ -12,13 +16,10 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Assemble index.html from parts
+      - name: Verify web app exists
         run: |
-          mkdir -p www
-          cat www/parts/part*.txt > www/index.html
-          echo "Assembled size: $(wc -c < www/index.html) bytes"
-          head -c 60 www/index.html; echo
-          tail -c 40 www/index.html; echo
+          test -f www/index.html || (echo 'Missing www/index.html — upload the School Hub HTML as www/index.html' && exit 1)
+          echo "Web app size: $(wc -c < www/index.html) bytes"
 
       - name: Set up JDK 17
         uses: actions/setup-java@v4
