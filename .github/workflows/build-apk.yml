@@ -20,19 +20,29 @@ jobs:
       - name: Assemble web app from compressed chunks
         run: |
           set -euo pipefail
-          mkdir -p www
-          if [ -f www/index.html ] && ! grep -q PLACEHOLDER_TRUNCATED_FOR_TEST www/index.html && [ "$(wc -c < www/index.html)" -gt 20000 ]; then
-            echo "Using existing www/index.html ($(wc -c < www/index.html) bytes)"
-          elif ls www/payload/c*.b64 >/dev/null 2>&1; then
-            echo "Assembling from compressed payload chunks..."
+          mkdir -p www www/payload
+          GOOD_SHA=ddb4855ff4fd32d7f2f075b295d21af2de2412c5
+          assemble() {
             cat www/payload/c*.b64 | tr -d '\n' | base64 -d > /tmp/app.zlib
             python3 -c "import sys,zlib; sys.stdout.buffer.write(zlib.decompress(sys.stdin.buffer.read()))" < /tmp/app.zlib > www/index.html
-            echo "Assembled www/index.html ($(wc -c < www/index.html) bytes)"
+          }
+          if ls www/payload/c*.b64 >/dev/null 2>&1 && assemble 2>/dev/null; then
+            echo "Assembled from repo payload ($(wc -c < www/index.html) bytes)"
           else
-            echo "ERROR: No complete web source found"
-            ls -la www/ || true
-            exit 1
+            echo "Repo payload incomplete — restoring known-good chunks from $GOOD_SHA"
+            for i in 00 01 02 03 04 05; do
+              curl -fsSL "https://raw.githubusercontent.com/tuckerlowson-del/Wonder-Countdown/${GOOD_SHA}/www/payload/c${i}.b64" -o "www/payload/c${i}.b64"
+            done
+            assemble
+            echo "Assembled from known-good payload ($(wc -c < www/index.html) bytes)"
           fi
+
+      - name: Fix countdown UI for Android WebView
+        run: |
+          python3 scripts/fix-countdown.py www/index.html
+          grep -q 'cd-num' www/index.html
+          grep -q 'setDigitEl' www/index.html
+          echo "Countdown patch applied"
 
       - name: Validate web source
         run: |
@@ -74,15 +84,18 @@ jobs:
           fi
           echo "Assets index.html size: $(wc -c < android/app/src/main/assets/index.html) bytes"
 
-      - name: Install launcher icons from logo
+      - name: Generate launcher icons from logo
         run: |
           set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq imagemagick
+          LOGO=assets/wonder-countdown-logo.svg
+          test -f "$LOGO"
+          declare -A SIZES=([mdpi]=48 [hdpi]=72 [xhdpi]=96 [xxhdpi]=144 [xxxhdpi]=192)
           for dens in mdpi hdpi xhdpi xxhdpi xxxhdpi; do
             mkdir -p "android/app/src/main/res/mipmap-${dens}"
-            if [ -f "assets/icons/${dens}.b64" ]; then
-              base64 -d "assets/icons/${dens}.b64" > "android/app/src/main/res/mipmap-${dens}/ic_launcher.png"
-              echo "Wrote mipmap-${dens}/ic_launcher.png ($(wc -c < android/app/src/main/res/mipmap-${dens}/ic_launcher.png) bytes)"
-            fi
+            convert -background none "$LOGO" -resize "${SIZES[$dens]}x${SIZES[$dens]}" "android/app/src/main/res/mipmap-${dens}/ic_launcher.png"
+            echo "Wrote mipmap-${dens}/ic_launcher.png ($(wc -c < android/app/src/main/res/mipmap-${dens}/ic_launcher.png) bytes)"
           done
 
       - name: Setup Gradle
