@@ -7,8 +7,7 @@ import re
 path = Path(sys.argv[1] if len(sys.argv) > 1 else "www/index.html")
 html = path.read_text(encoding="utf-8")
 
-NEW_FN = r"""
-function getCurrentPeriod(now){
+NEW_FN = r'''function getCurrentPeriod(now){
   const christmas = new Date('2026-12-25T00:00:00+02:00');
   const newYear = new Date('2027-01-01T00:00:00+02:00');
   const term1Next = new Date('2027-01-14T00:00:00+02:00');
@@ -18,7 +17,7 @@ function getCurrentPeriod(now){
     if (now >= t.start && now <= t.end){
       const leftMs = t.end - now;
       const leftDays = Math.floor(leftMs/86400000);
-      const label = leftDays < 1 ? 'Last day' : 'Currently in';
+      const label = leftDays < 1 ? 'Last day of term' : 'Currently in';
       return { type:'term', term:t, target:t.end, label:label, title:t.name,
         dates: fmtShort(t.start)+' – '+fmtShort(t.end)+' 2026',
         progStart: fmtShort(t.start), progEnd: fmtShort(t.end) };
@@ -55,31 +54,33 @@ function getCurrentPeriod(now){
   }
   return { type:'holiday', term:null, target:christmas, label:'Festive countdown', title:'🎄 Christmas',
     dates:'25 December 2026', progStart:'Now', progEnd:'25 Dec' };
-}
-"""
+}'''
 
 pat = re.compile(r"function getCurrentPeriod\(now\)\{.*?\n\}", re.S)
 if pat.search(html):
-    html = pat.sub(NEW_FN.strip(), html, count=1)
+    html = pat.sub(NEW_FN, html, count=1)
     print("Patched getCurrentPeriod")
 else:
     print("WARN getCurrentPeriod not found")
 
-NEW_STATS = r"""  // Stats (honest end-of-term UX)
+NEW_STATS = r'''  // Stats (honest end-of-term UX — no 0-days / 100% joke on last day)
   const hoursLeft = Math.floor(diff/3600000);
+  const minsLeft = Math.floor(diff/60000);
   if (period.type==='term' && period.term){
     if (d < 1){
-      document.getElementById('statDaysLeft').textContent = hoursLeft;
-      document.getElementById('statDaysLabel').textContent = 'Hours left in '+period.term.name;
+      document.getElementById('statDaysLeft').textContent = hoursLeft > 0 ? hoursLeft : Math.max(0, minsLeft);
+      document.getElementById('statDaysLabel').textContent = hoursLeft > 0
+        ? ('Hours left in '+period.term.name)
+        : ('Mins left in '+period.term.name);
     } else {
       document.getElementById('statDaysLeft').textContent = d;
       document.getElementById('statDaysLabel').textContent = 'Days left in '+period.term.name;
     }
   } else if (period.target){
-    const clean = (period.title||'').replace(/^[^A-Za-z0-9]*/, '');
+    const clean = (period.title||'').replace(/^[^A-Za-z0-9]*/, '').trim() || 'next';
     if (d < 1){
-      document.getElementById('statDaysLeft').textContent = hoursLeft;
-      document.getElementById('statDaysLabel').textContent = 'Hours until '+clean;
+      document.getElementById('statDaysLeft').textContent = hoursLeft > 0 ? hoursLeft : Math.max(0, minsLeft);
+      document.getElementById('statDaysLabel').textContent = hoursLeft > 0 ? ('Hours until '+clean) : ('Mins until '+clean);
     } else {
       document.getElementById('statDaysLeft').textContent = d;
       document.getElementById('statDaysLabel').textContent = 'Days until '+clean;
@@ -88,25 +89,39 @@ NEW_STATS = r"""  // Stats (honest end-of-term UX)
     document.getElementById('statDaysLeft').textContent = '0';
     document.getElementById('statDaysLabel').textContent = 'Year complete';
   }
-  document.getElementById('statSchoolDays').textContent = Math.max(0, Math.ceil((Math.max(0,yearEnd-now)/86400000)*5/7));
+  if (period.type==='term' && period.term && d < 1 && diff > 0){
+    document.getElementById('statSchoolDays').textContent = '1';
+  } else {
+    document.getElementById('statSchoolDays').textContent = Math.max(0, Math.round(d*5/7));
+  }
   const daysToYear = daysBetween(now, yearEnd);
-  document.getElementById('statYearLeft').textContent = now > yearEnd ? 0 : daysToYear;
+  document.getElementById('statYearLeft').textContent = now > yearEnd ? 0 : Math.max(daysToYear, (diff > 0 && now <= yearEnd) ? 1 : 0);
   let yearPct = ((now-yearStart)/(yearEnd-yearStart))*100;
   if (now > yearEnd) yearPct = 100;
   else yearPct = Math.min(99.9, Math.max(0, yearPct));
-  document.getElementById('statYearPct').textContent = (now > yearEnd ? 100 : yearPct).toFixed(0)+'%';"""
+  document.getElementById('statYearPct').textContent = (now > yearEnd ? '100' : yearPct.toFixed(1).replace(/\.0$/,'')) + '%';'''
 
+# Match original or already-patched stats blocks
 pat2 = re.compile(
-    r"document\.getElementById\('statDaysLeft'\)\.textContent = d;.*?statYearPct'\)\.textContent = yearPct\.toFixed\(0\)\+'%';",
+    r"// Stats.*?document\.getElementById\('statYearPct'\)\.textContent = [^;]+;",
     re.S,
 )
 if pat2.search(html):
     html = pat2.sub(NEW_STATS.strip(), html, count=1)
-    print("Patched stats")
+    print("Patched stats (broad match)")
 else:
-    print("WARN stats block not found")
+    pat3 = re.compile(
+        r"document\.getElementById\('statDaysLeft'\)\.textContent = d;.*?statYearPct'\)\.textContent = yearPct\.toFixed\(0\)\+'%';",
+        re.S,
+    )
+    if pat3.search(html):
+        html = pat3.sub(NEW_STATS.strip(), html, count=1)
+        print("Patched stats (legacy match)")
+    else:
+        print("WARN stats block not found")
 
 path.write_text(html, encoding="utf-8")
 print("Wrote", path.stat().st_size)
-assert "hoursLeft" in path.read_text(encoding="utf-8") or "Christmas" in path.read_text(encoding="utf-8")
+text = path.read_text(encoding="utf-8")
+assert "hoursLeft" in text or "Christmas" in text
 print("OK")
