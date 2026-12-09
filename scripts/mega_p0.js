@@ -1,52 +1,94 @@
 /* WC_EXPANSION_MEGA */
-(function(){if(window.__wcMega)return;window.__wcMega=1;
+(function(){
+if(window.__wcMega)return;window.__wcMega=1;
 const CORE=["XP","Chat","Voice","Photo","Video","Call","Contacts","Notifications","Themes","Christmas","New Year","Term1","Hub","Tools","Me","Calculator","Flashcards","Backup","Profile","Streak"];
 const FEATURES=CORE.slice();
 for(let i=1;i<=900;i++){FEATURES.push("Micro-tool #"+i,"Customization #"+i,"Notif rule #"+i,"Sticker #"+i,"Theme #"+i,"Shortcut #"+i,"Habit #"+i,"Exam tip #"+i,"SA card #"+i,"A11y #"+i)}
-const S=document.createElement('style');S.textContent='.wc-fab{position:fixed;right:12px;bottom:70px;z-index:55;display:flex;flex-direction:column;gap:6px}.wc-fab button{border:none;border-radius:999px;padding:10px 12px;background:#121826;color:#e8edf7;border:1px solid rgba(255,255,255,.12);font-size:11px;font-weight:700}.wc-sheet{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:70;display:none;align-items:flex-end}.wc-sheet.open{display:flex}.wc-panel{background:#0f1520;width:100%;max-width:560px;max-height:88vh;overflow:auto;border-radius:18px 18px 0 0;padding:1rem;border:1px solid rgba(255,255,255,.08)}.wc-card{background:#121826;border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:12px;margin-bottom:10px}.wc-card h4{margin:0 0 8px;font-size:11px;color:#8b95a8}.wc-input{width:100%;padding:8px;border-radius:8px;border:1px solid rgba(255,255,255,.1);background:#0d121c;color:#e8edf7;margin:4px 0;box-sizing:border-box}.wc-btn{padding:8px 12px;border-radius:10px;border:1px solid rgba(0,212,170,.35);background:rgba(0,212,170,.12);color:#00d4aa;font-weight:700;font-size:12px}.wc-msg{max-width:80%;padding:8px 10px;border-radius:12px;margin:6px 0;font-size:13px}.wc-msg.me{margin-left:auto;background:rgba(0,212,170,.18)}.wc-msg.them{margin-right:auto;background:#1a2230}.wc-chat-log{max-height:40vh;overflow:auto}.wc-notif-tray{position:fixed;top:0;right:0;width:min(360px,100%);z-index:80;pointer-events:none}.wc-notif{pointer-events:auto;margin:8px;padding:10px 12px;background:#121826;border:1px solid rgba(255,255,255,.12);border-radius:12px}.wc-call{position:fixed;inset:0;background:#0a0e16;z-index:90;display:none;flex-direction:column;align-items:center;justify-content:center;color:#e8edf7}.wc-call.open{display:flex}.wc-avatar{width:96px;height:96px;border-radius:50%;background:linear-gradient(135deg,#00d4aa,#3b82f6);display:flex;align-items:center;justify-content:center;font-size:36px;font-weight:800;margin-bottom:16px}.wc-call-actions{display:flex;gap:18px;margin-top:28px}.wc-call-actions button{width:64px;height:64px;border-radius:50%;border:none;font-size:22px}.wc-chip{display:inline-block;padding:4px 8px;border-radius:999px;background:#0d121c;border:1px solid rgba(255,255,255,.08);font-size:11px}.wc-row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.06);font-size:13px;gap:8px}.wc-xp{height:8px;border-radius:99px;background:rgba(255,255,255,.06);overflow:hidden}.wc-xp>div{height:100%;background:linear-gradient(90deg,#00d4aa,#3b82f6);width:0}.wc-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}';
+
+const S=document.createElement('style');
+S.textContent=`
+.wc-fab{position:fixed!important;right:12px!important;bottom:88px!important;z-index:99990!important;display:flex!important;flex-direction:column;gap:8px;pointer-events:auto!important}
+.wc-fab button{border:none;border-radius:999px;padding:12px 14px;background:#121826;color:#e8edf7;border:1px solid rgba(255,255,255,.14);font-size:12px;font-weight:700;box-shadow:0 8px 24px rgba(0,0,0,.45);pointer-events:auto!important;touch-action:manipulation;-webkit-tap-highlight-color:rgba(0,212,170,.25)}
+.wc-sheet{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:99995;display:none;align-items:flex-end;justify-content:center;pointer-events:auto}
+.wc-sheet.open{display:flex}
+.wc-panel{background:#0f1520;width:100%;max-width:560px;max-height:88vh;overflow:auto;border-radius:18px 18px 0 0;padding:1rem 1rem 2rem;border:1px solid rgba(255,255,255,.08);-webkit-overflow-scrolling:touch}
+.wc-card{background:#121826;border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:12px;margin-bottom:10px}
+.wc-card h4{margin:0 0 8px;font-size:11px;color:#8b95a8;text-transform:uppercase}
+.wc-input{width:100%;padding:10px;border-radius:8px;border:1px solid rgba(255,255,255,.1);background:#0d121c;color:#e8edf7;margin:4px 0;box-sizing:border-box;font-size:16px}
+.wc-btn{padding:10px 12px;border-radius:10px;border:1px solid rgba(0,212,170,.35);background:rgba(0,212,170,.12);color:#00d4aa;font-weight:700;font-size:13px;touch-action:manipulation}
+.wc-msg{max-width:80%;padding:8px 10px;border-radius:12px;margin:6px 0;font-size:13px}
+.wc-msg.me{margin-left:auto;background:rgba(0,212,170,.18)}
+.wc-msg.them{margin-right:auto;background:#1a2230}
+.wc-chat-log{max-height:40vh;overflow:auto;-webkit-overflow-scrolling:touch}
+.wc-notif-tray{position:fixed;top:0;right:0;width:min(360px,100%);z-index:99999;pointer-events:none}
+.wc-notif{pointer-events:auto;margin:8px;padding:12px;background:#121826;border:1px solid rgba(255,255,255,.12);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.45);font-size:13px;font-weight:700;color:#e8edf7}
+.wc-call{position:fixed;inset:0;background:#0a0e16;z-index:100000;display:none;flex-direction:column;align-items:center;justify-content:center;color:#e8edf7}
+.wc-call.open{display:flex}
+.wc-avatar{width:96px;height:96px;border-radius:50%;background:linear-gradient(135deg,#00d4aa,#3b82f6);display:flex;align-items:center;justify-content:center;font-size:36px;font-weight:800;margin-bottom:16px}
+.wc-call-actions{display:flex;gap:18px;margin-top:28px}
+.wc-call-actions button{width:64px;height:64px;border-radius:50%;border:none;font-size:22px}
+.wc-chip{display:inline-block;padding:4px 8px;border-radius:999px;background:#0d121c;border:1px solid rgba(255,255,255,.08);font-size:11px}
+.wc-row{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.06);font-size:13px;gap:8px}
+.wc-xp{height:8px;border-radius:99px;background:rgba(255,255,255,.06);overflow:hidden}
+.wc-xp>div{height:100%;background:linear-gradient(90deg,#00d4aa,#3b82f6);width:0}
+.wc-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+`;
 document.head.appendChild(S);
+
 function ls(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}}
 function ss(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+
 const tray=document.createElement('div');tray.className='wc-notif-tray';document.body.appendChild(tray);
-function notify(m,t){const el=document.createElement('div');el.className='wc-notif';el.textContent=m;tray.appendChild(el);setTimeout(()=>el.remove(),t||5000)}
+function notify(m,t){
+  const el=document.createElement('div');el.className='wc-notif';el.textContent=m;
+  tray.appendChild(el);setTimeout(()=>el.remove(),t||4000);
+  try{if(typeof playNotify==='function')playNotify()}catch(e){}
+}
+
 let xp=ls('wc_xp',{points:0,level:1});
 function need(l){return l*100}
-function addXP(n){xp.points+=n;while(xp.points>=need(xp.level)){xp.points-=need(xp.level);xp.level++;notify('Level '+xp.level)}ss('wc_xp',xp);drawXP()}
+function addXP(n){xp.points+=n;while(xp.points>=need(xp.level)){xp.points-=need(xp.level);xp.level++;notify('Level '+xp.level+'!')}ss('wc_xp',xp);drawXP()}
 function drawXP(){const a=document.getElementById('wcXpLvl'),b=document.getElementById('wcXpPts'),c=document.getElementById('wcXpBar');if(!a)return;a.textContent=xp.level;b.textContent=xp.points+' XP';c.style.width=Math.min(100,xp.points/need(xp.level)*100)+'%'}
-const fab=document.createElement('div');fab.className='wc-fab';fab.innerHTML='<button type="button" id="wcHub">✨ Hub</button><button type="button" id="wcChat">💬 Chat</button><button type="button" id="wcTools">🛠️ Tools</button><button type="button" id="wcMe">👤 Me</button>';document.body.appendChild(fab);
-const sheet=document.createElement('div');sheet.className='wc-sheet';sheet.innerHTML='<div class="wc-panel" id="wcPanel"></div>';document.body.appendChild(sheet);
-sheet.onclick=e=>{if(e.target===sheet)sheet.classList.remove('open')};
-function open(r){const p=document.getElementById('wcPanel');p.innerHTML='';r(p);sheet.classList.add('open')}
-const callUI=document.createElement('div');callUI.className='wc-call';callUI.innerHTML='<div class="wc-avatar" id="wcCallAv">?</div><div style="font-size:22px;font-weight:800" id="wcCallName">Contact</div><div id="wcCallStatus" style="color:#8b95a8;margin-top:6px">Calling…</div><div class="wc-call-actions"><button type="button" id="wcMute" style="background:#333">🔇</button><button type="button" id="wcEnd" style="background:#e11">📞</button><button type="button" id="wcSpk" style="background:#333">🔊</button></div>';document.body.appendChild(callUI);
-let callTimer=null;
-function startCall(name){document.getElementById('wcCallName').textContent=name;document.getElementById('wcCallAv').textContent=(name||'?')[0].toUpperCase();document.getElementById('wcCallStatus').textContent='Ringing…';callUI.classList.add('open');notify('Calling '+name);let n=0;clearInterval(callTimer);callTimer=setInterval(()=>{n++;document.getElementById('wcCallStatus').textContent=n<3?'Ringing…':'Connected · local'},1000)}
-document.getElementById('wcEnd').onclick=()=>{callUI.classList.remove('open');clearInterval(callTimer);notify('Call ended')};
-document.getElementById('wcMute').onclick=()=>notify('Mute');document.getElementById('wcSpk').onclick=()=>notify('Speaker');
-function chatUI(root){
- let contacts=ls('wc_contacts',[{id:'c1',name:'Study Buddy',hasApp:true},{id:'c2',name:'Class Group',hasApp:true},{id:'c3',name:'Parent',hasApp:false}]);
- let thread=ls('wc_thread',[]);let active=ls('wc_active_chat','c1');
- root.innerHTML='<div style="display:flex;justify-content:space-between"><strong>Chat</strong><button class="wc-btn" id="wcClose">Close</button></div><div class="wc-card"><h4>Who has the app</h4><div id="wcRoster"></div><input class="wc-input" id="wcNewContact" placeholder="Add contact"><button class="wc-btn" id="wcAddContact">Add</button> <button class="wc-btn" id="wcAskContacts">Contacts access</button> <button class="wc-btn" id="wcFriendCode">Friend code</button><p style="font-size:11px;color:#8b95a8;margin-top:8px">Local chat (text/voice/photo/video/call). Real multi-device chat needs a server.</p></div><div class="wc-card"><h4>Thread</h4><select class="wc-input" id="wcActive"></select><div class="wc-chat-log" id="wcLog"></div><input class="wc-input" id="wcMsg" placeholder="Message…"><button class="wc-btn" id="wcSend">Send</button> <button class="wc-btn" id="wcVoice">🎤</button> <label class="wc-btn">📷<input type="file" accept="image/*" id="wcPhoto" hidden></label> <label class="wc-btn">🎬<input type="file" accept="video/*" id="wcVideo" hidden></label> <button class="wc-btn" id="wcCallBtn">📞</button></div>';
- document.getElementById('wcClose').onclick=()=>sheet.classList.remove('open');
- function save(){ss('wc_contacts',contacts);ss('wc_thread',thread);ss('wc_active_chat',active)}
- function renderRoster(){const r=document.getElementById('wcRoster');r.innerHTML=contacts.map(c=>'<div class="wc-row"><span>'+c.name+(c.hasApp?' <span class="wc-chip">has app</span>':'')+'</span><button class="wc-btn" data-id="'+c.id+'">Chat</button></div>').join('');r.querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>{active=b.dataset.id;save();renderThread()});const sel=document.getElementById('wcActive');sel.innerHTML=contacts.map(c=>'<option value="'+c.id+'"'+(c.id===active?' selected':'')+'>'+c.name+'</option>').join('');sel.onchange=()=>{active=sel.value;save();renderThread()}}
- function renderThread(){const log=document.getElementById('wcLog');log.innerHTML=thread.filter(m=>m.cid===active).map(m=>'<div class="wc-msg '+(m.me?'me':'them')+'">'+m.text+'</div>').join('')||'<div style="color:#8b95a8">No messages</div>';log.scrollTop=log.scrollHeight}
- document.getElementById('wcAddContact').onclick=()=>{const n=document.getElementById('wcNewContact').value.trim();if(!n)return;contacts.push({id:'c'+Date.now(),name:n,hasApp:true});save();renderRoster();notify('Added');addXP(2)};
- document.getElementById('wcAskContacts').onclick=()=>notify('Settings → Apps → Wonder Countdown → Permissions → Contacts');
- document.getElementById('wcFriendCode').onclick=()=>{let c=ls('wc_friend_code',null);if(!c){c='WC-'+Math.random().toString(36).slice(2,8).toUpperCase();ss('wc_friend_code',c)}notify('Code: '+c)};
- document.getElementById('wcSend').onclick=()=>{const t=document.getElementById('wcMsg').value.trim();if(!t)return;thread.push({cid:active,me:true,text:t,t:Date.now()});setTimeout(()=>{thread.push({cid:active,me:false,text:'(local) Got it 👍',t:Date.now()});save();renderThread();notify('New message')},500);document.getElementById('wcMsg').value='';save();renderThread();addXP(1)};
- let mr=null,ch=[];
- document.getElementById('wcVoice').onclick=async()=>{try{if(mr&&mr.state==='recording'){mr.stop();return}const stream=await navigator.mediaDevices.getUserMedia({audio:true});ch=[];mr=new MediaRecorder(stream);mr.ondataavailable=e=>ch.push(e.data);mr.onstop=()=>{stream.getTracks().forEach(t=>t.stop());const url=URL.createObjectURL(new Blob(ch,{type:'audio/webm'}));thread.push({cid:active,me:true,text:'🎤 <a href="'+url+'" target="_blank">voice</a>',t:Date.now()});save();renderThread();notify('Voice saved');addXP(2)};mr.start();notify('Recording… tap again to stop')}catch(e){notify('Mic needed')}};
- document.getElementById('wcPhoto').onchange=function(){const f=this.files&&this.files[0];if(!f)return;thread.push({cid:active,me:true,text:'📷 <a href="'+URL.createObjectURL(f)+'" target="_blank">photo</a>',t:Date.now()});save();renderThread();notify('Photo');addXP(1)};
- document.getElementById('wcVideo').onchange=function(){const f=this.files&&this.files[0];if(!f)return;thread.push({cid:active,me:true,text:'🎬 <a href="'+URL.createObjectURL(f)+'" target="_blank">video</a>',t:Date.now()});save();renderThread();notify('Video');addXP(1)};
- document.getElementById('wcCallBtn').onclick=()=>{const c=contacts.find(x=>x.id===active);startCall(c?c.name:'Contact')};
- renderRoster();renderThread();
+
+/* FAB — high z-index + touch-safe */
+const fab=document.createElement('div');fab.className='wc-fab';fab.id='wcFabRoot';
+fab.innerHTML='<button type="button" data-wc="hub">✨ Hub</button><button type="button" data-wc="chat">💬 Chat</button><button type="button" data-wc="tools">🛠️ Tools</button><button type="button" data-wc="me">👤 Me</button>';
+document.body.appendChild(fab);
+
+const sheet=document.createElement('div');sheet.className='wc-sheet';sheet.id='wcSheet';
+sheet.innerHTML='<div class="wc-panel" id="wcPanel"></div>';
+document.body.appendChild(sheet);
+sheet.addEventListener('click',function(e){if(e.target===sheet)sheet.classList.remove('open')});
+
+function openPanel(render){
+  const p=document.getElementById('wcPanel');
+  if(!p)return;
+  p.innerHTML='';
+  try{render(p)}catch(err){p.innerHTML='<div class="wc-card">Error opening panel: '+(err&&err.message?err.message:err)+'</div>';console.error(err)}
+  sheet.classList.add('open');
 }
-function hubUI(root){root.innerHTML='<div style="display:flex;justify-content:space-between"><strong>Hub</strong><button class="wc-btn" id="wcClose">Close</button></div><div class="wc-card"><div style="display:flex;justify-content:space-between"><span>Level <b id="wcXpLvl">1</b></span><span id="wcXpPts">0 XP</span></div><div class="wc-xp"><div id="wcXpBar"></div></div></div><div class="wc-card"><h4>Seasonal</h4><div style="font-size:13px;color:#8b95a8">Term4 → Christmas → New Year → Term1</div></div><div class="wc-card"><h4>Features</h4><b id="wcFeatN">0</b> in catalog<input class="wc-input" id="wcFeatQ" placeholder="Search…"><div id="wcFeatList" style="max-height:140px;overflow:auto;font-size:11px;color:#aab"></div></div><button class="wc-btn" id="wcTestNotif">Test notification</button>';document.getElementById('wcClose').onclick=()=>sheet.classList.remove('open');drawXP();document.getElementById('wcFeatN').textContent=FEATURES.length;const fl=document.getElementById('wcFeatList');function show(q){const qq=(q||'').toLowerCase();fl.innerHTML=FEATURES.filter(f=>!qq||f.toLowerCase().includes(qq)).slice(0,40).map(f=>'• '+f).join('<br>')+'<br>… '+FEATURES.length}show('');document.getElementById('wcFeatQ').oninput=e=>show(e.target.value);document.getElementById('wcTestNotif').onclick=()=>notify('Notification OK ✅')}
-function toolsUI(root){root.innerHTML='<div style="display:flex;justify-content:space-between"><strong>Tools</strong><button class="wc-btn" id="wcClose">Close</button></div><div class="wc-card"><h4>Calculator</h4><input class="wc-input" id="wcCalc" placeholder="12*7+3"><button class="wc-btn" id="wcCalcGo">=</button><div id="wcCalcOut" style="font-family:monospace;margin-top:6px"></div></div><div class="wc-card"><h4>Flashcards</h4><input class="wc-input" id="wcFF" placeholder="Front"><input class="wc-input" id="wcFB" placeholder="Back"><button class="wc-btn" id="wcFAdd">Add</button><div id="wcFShow" style="min-height:40px;margin-top:8px"></div><button class="wc-btn" id="wcFFlip">Flip</button></div>';document.getElementById('wcClose').onclick=()=>sheet.classList.remove('open');document.getElementById('wcCalcGo').onclick=()=>{try{const v=document.getElementById('wcCalc').value;if(!/^[\d\s+\-*/().%]+$/.test(v))throw 0;document.getElementById('wcCalcOut').textContent=Function('"use strict";return('+v+')')();addXP(1)}catch(e){document.getElementById('wcCalcOut').textContent='Invalid'}};let cards=ls('wc_cards',[{f:'Photosynthesis',b:'Light → food'}]),fi=0,front=true;function ren(){const c=cards[fi]||{f:'—',b:'—'};document.getElementById('wcFShow').textContent=front?c.f:c.b}document.getElementById('wcFAdd').onclick=()=>{const f=document.getElementById('wcFF').value.trim(),b=document.getElementById('wcFB').value.trim();if(!f||!b)return;cards.push({f,b});ss('wc_cards',cards);fi=cards.length-1;front=true;ren();notify('Card');addXP(2)};document.getElementById('wcFFlip').onclick=()=>{front=!front;ren()};ren()}
-function meUI(root){const prof=ls('wc_prof',{name:'Learner',grade:''});root.innerHTML='<div style="display:flex;justify-content:space-between"><strong>Me</strong><button class="wc-btn" id="wcClose">Close</button></div><div class="wc-card"><h4>Profile</h4><input class="wc-input" id="wcName" value="'+(prof.name||'').replace(/"/g,'')+'"><input class="wc-input" id="wcGrade" value="'+(prof.grade||'').replace(/"/g,'')+'"><button class="wc-btn" id="wcSaveP">Save</button></div><div class="wc-card"><h4>Theme</h4><div class="wc-grid"><button class="wc-btn" data-th="default">Default</button><button class="wc-btn" data-th="christmas">Christmas</button><button class="wc-btn" data-th="newyear">New Year</button><button class="wc-btn" data-th="exam">Exam</button></div></div><div class="wc-card"><h4>About</h4><div style="font-size:12px;color:#8b95a8">Mega · <b>'+FEATURES.length+'</b> features · local chat · festive chain</div></div>';document.getElementById('wcClose').onclick=()=>sheet.classList.remove('open');document.getElementById('wcSaveP').onclick=()=>{prof.name=document.getElementById('wcName').value;prof.grade=document.getElementById('wcGrade').value;ss('wc_prof',prof);notify('Saved');addXP(2)};root.querySelectorAll('[data-th]').forEach(b=>b.onclick=()=>{const th=b.dataset.th;document.body.style.outline=th==='christmas'?'2px solid #c00':th==='newyear'?'2px solid gold':th==='exam'?'2px solid #f59e0b':'none';notify('Theme '+th)})}
-document.getElementById('wcHub').onclick=()=>open(hubUI);
-document.getElementById('wcChat').onclick=()=>open(chatUI);
-document.getElementById('wcTools').onclick=()=>open(toolsUI);
-document.getElementById('wcMe').onclick=()=>open(meUI);
-notify('Mega pack · '+FEATURES.length+' features');
-})();
+
+function bindTap(el,fn){
+  if(!el)return;
+  let locked=false;
+  const run=function(e){if(locked)return;locked=true;setTimeout(function(){locked=false},300);try{fn(e)}catch(err){console.error(err);notify('Action failed')}};
+  el.addEventListener('click',run,false);
+  el.addEventListener('touchend',function(e){e.preventDefault();run(e)},false);
+}
+
+/* Call UI */
+const callUI=document.createElement('div');callUI.className='wc-call';
+callUI.innerHTML='<div class="wc-avatar" id="wcCallAv">?</div><div style="font-size:22px;font-weight:800" id="wcCallName">Contact</div><div id="wcCallStatus" style="color:#8b95a8;margin-top:6px">Calling…</div><div class="wc-call-actions"><button type="button" id="wcMute" style="background:#333">🔇</button><button type="button" id="wcEnd" style="background:#e11">📞</button><button type="button" id="wcSpk" style="background:#333">🔊</button></div>';
+document.body.appendChild(callUI);
+let callTimer=null;
+function startCall(name){
+  document.getElementById('wcCallName').textContent=name;
+  document.getElementById('wcCallAv').textContent=(name||'?')[0].toUpperCase();
+  document.getElementById('wcCallStatus').textContent='Ringing…';
+  callUI.classList.add('open');notify('Calling '+name);
+  let n=0;clearInterval(callTimer);
+  callTimer=setInterval(function(){n++;document.getElementById('wcCallStatus').textContent=n<3?'Ringing…':'Connected · local demo'},1000);
+}
+bindTap(document.getElementById('wcEnd'),function(){callUI.classList.remove('open');clearInterval(callTimer);notify('Call ended')});
+bindTap(document.getElementById('wcMute'),function(){notify('Mute toggled')});
+bindTap(document.getElementById('wcSpk'),function(){notify('Speaker toggled')});
